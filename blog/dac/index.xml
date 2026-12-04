@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>DAC on Epistemology</title>
+		<link>https://www.epistemology.pe.kr/blog/dac/</link>
+		<description>Recent content in DAC on Epistemology</description>
+		<generator>Hugo</generator>
+		<language>ko-KR</language>
+		
+		
+		
+			<copyright>Copyright © 2005-2025, Jae-Hwan Chung. All rights reserved.</copyright>
+		
+		
+			<lastBuildDate>Fri, 04 Dec 2026 14:00:00 +0900</lastBuildDate>
+		
+			<atom:link href="https://www.epistemology.pe.kr/blog/dac/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>LAiV µDAC와 VERSE, 클럭은 같은 부품일까?</title>
+				<link>https://www.epistemology.pe.kr/2026/12/04/1422/</link>
+				<pubDate>Fri, 04 Dec 2026 14:00:00 +0900</pubDate>
+				<guid>https://www.epistemology.pe.kr/2026/12/04/1422/</guid>
+				<description>&lt;p&gt;LAiV의 Crescendo VERSE($849)는 R-2R DAC, 아날로그 볼륨 프리앰프, 헤드폰 앰프를 한 섀시에 담은 올인원이다. 제조사는 VERSE가 Harmony 시리즈와 &amp;ldquo;같은 설계 DNA&amp;quot;를 공유한다고 소개한다. 그렇다면 내가 쓰고 있는 Harmony µDAC와 무엇이 같고 무엇이 다를까. 여기서는 그중 &lt;strong&gt;클럭&lt;/strong&gt; 하나만 따로 떼어, 공개된 내부 사진의 부품 각인으로 확인해 보았다.&lt;/p&gt;&#xA;&lt;h2 id=&#34;1-공식-자료가-말하는-것&#34;&gt;1. 공식 자료가 말하는 것&lt;/h2&gt;&#xA;&lt;p&gt;&lt;strong&gt;Harmony µDAC&lt;/strong&gt;의 클럭은 공식 사양에 분명히 적혀 있다. LAiV 스펙 페이지의 Clock 항목은 &amp;ldquo;Accusilicon AS318-B Ultra-Low Phase Noise FEMTO Oscillator&amp;quot;이고, 외부 I²S 마스터 클럭 동기화도 지원한다.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>
