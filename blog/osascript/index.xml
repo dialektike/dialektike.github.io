@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Osascript on Epistemology</title>
+		<link>https://www.epistemology.pe.kr/blog/osascript/</link>
+		<description>Recent content in Osascript on Epistemology</description>
+		<generator>Hugo</generator>
+		<language>ko-KR</language>
+		
+		
+		
+			<copyright>Copyright © 2005-2025, Jae-Hwan Chung. All rights reserved.</copyright>
+		
+		
+			<lastBuildDate>Fri, 11 Dec 2026 12:00:00 +0900</lastBuildDate>
+		
+			<atom:link href="https://www.epistemology.pe.kr/blog/osascript/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>맥 터미널에서 명령이 끝나면 알림 받기</title>
+				<link>https://www.epistemology.pe.kr/2026/12/11/1423/</link>
+				<pubDate>Fri, 11 Dec 2026 12:00:00 +0900</pubDate>
+				<guid>https://www.epistemology.pe.kr/2026/12/11/1423/</guid>
+				<description>&lt;h2 id=&#34;들어가며&#34;&gt;들어가며&lt;/h2&gt;&#xA;&lt;p&gt;&lt;code&gt;알람&lt;/code&gt;이라는 셸 함수 하나를 만들어 두면, 오래 걸리는 터미널 명령이 끝날 때 macOS 알림 센터에 알림이 뜨고 소리도 납니다. 별도 프로그램을 설치할 필요가 없고, &lt;code&gt;~/.zshrc&lt;/code&gt;에 함수 몇 줄만 추가하면 됩니다.&lt;/p&gt;&#xA;&lt;p&gt;빌드나 패키지 업데이트처럼 몇 분씩 걸리는 명령을 실행해 두고 다른 창에서 일하다 보면, 끝났는지 확인하려고 터미널을 자꾸 들여다보게 됩니다. 이 글은 그 번거로움을 없앤 과정과 결과를 정리한 것입니다.&lt;/p&gt;&#xA;&lt;h2 id=&#34;osascript란&#34;&gt;osascript란&lt;/h2&gt;&#xA;&lt;p&gt;알림을 띄우는 데 쓰는 도구는 macOS에 기본으로 들어 있는 &lt;code&gt;osascript&lt;/code&gt;입니다. AppleScript를 터미널에서 실행해 주는 명령어로, 이름은 OSA(Open Scripting Architecture)에서 왔습니다. AppleScript는 Mac의 앱과 시스템 기능을 조작하는 스크립트 언어이고, 원래는 &amp;ldquo;스크립트 편집기&amp;rdquo; 앱에서 작성해 실행합니다.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

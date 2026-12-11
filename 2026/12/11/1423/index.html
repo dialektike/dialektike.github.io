@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko-KR">
+<head>
+  <meta http-equiv="X-Clacks-Overhead" content="GNU Terry Pratchett" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>맥 터미널에서 명령이 끝나면 알림 받기 | Epistemology</title>
+<meta name="title" content="맥 터미널에서 명령이 끝나면 알림 받기" />
+<meta name="description" content="들어가며
+알람이라는 셸 함수 하나를 만들어 두면, 오래 걸리는 터미널 명령이 끝날 때 macOS 알림 센터에 알림이 뜨고 소리도 납니다. 별도 프로그램을 설치할 필요가 없고, ~/.zshrc에 함수 몇 줄만 추가하면 됩니다.
+빌드나 패키지 업데이트처럼 몇 분씩 걸리는 명령을 실행해 두고 다른 창에서 일하다 보면, 끝났는지 확인하려고 터미널을 자꾸 들여다보게 됩니다. 이 글은 그 번거로움을 없앤 과정과 결과를 정리한 것입니다.
+osascript란
+알림을 띄우는 데 쓰는 도구는 macOS에 기본으로 들어 있는 osascript입니다. AppleScript를 터미널에서 실행해 주는 명령어로, 이름은 OSA(Open Scripting Architecture)에서 왔습니다. AppleScript는 Mac의 앱과 시스템 기능을 조작하는 스크립트 언어이고, 원래는 &ldquo;스크립트 편집기&rdquo; 앱에서 작성해 실행합니다." />
+<meta name="keywords" content="Mac,터미널,zsh,osascript,AppleScript,알림," />
+
+
+<meta property="og:url" content="https://www.epistemology.pe.kr/2026/12/11/1423/">
+	<meta property="og:site_name" content="Epistemology">
+	<meta property="og:title" content="맥 터미널에서 명령이 끝나면 알림 받기">
+	<meta property="og:description" content="들어가며 알람이라는 셸 함수 하나를 만들어 두면, 오래 걸리는 터미널 명령이 끝날 때 macOS 알림 센터에 알림이 뜨고 소리도 납니다. 별도 프로그램을 설치할 필요가 없고, ~/.zshrc에 함수 몇 줄만 추가하면 됩니다.
+빌드나 패키지 업데이트처럼 몇 분씩 걸리는 명령을 실행해 두고 다른 창에서 일하다 보면, 끝났는지 확인하려고 터미널을 자꾸 들여다보게 됩니다. 이 글은 그 번거로움을 없앤 과정과 결과를 정리한 것입니다.
+osascript란 알림을 띄우는 데 쓰는 도구는 macOS에 기본으로 들어 있는 osascript입니다. AppleScript를 터미널에서 실행해 주는 명령어로, 이름은 OSA(Open Scripting Architecture)에서 왔습니다. AppleScript는 Mac의 앱과 시스템 기능을 조작하는 스크립트 언어이고, 원래는 “스크립트 편집기” 앱에서 작성해 실행합니다.">
+	<meta property="og:locale" content="ko_KR">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="blog">
+		<meta property="article:published_time" content="2026-12-11T12:00:00+09:00">
+		<meta property="article:modified_time" content="2026-12-11T12:00:00+09:00">
+		<meta property="article:tag" content="Mac">
+		<meta property="article:tag" content="터미널">
+		<meta property="article:tag" content="Zsh">
+		<meta property="article:tag" content="Osascript">
+		<meta property="article:tag" content="AppleScript">
+		<meta property="article:tag" content="알림">
+
+
+
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="맥 터미널에서 명령이 끝나면 알림 받기">
+	<meta name="twitter:description" content="들어가며 알람이라는 셸 함수 하나를 만들어 두면, 오래 걸리는 터미널 명령이 끝날 때 macOS 알림 센터에 알림이 뜨고 소리도 납니다. 별도 프로그램을 설치할 필요가 없고, ~/.zshrc에 함수 몇 줄만 추가하면 됩니다.
+빌드나 패키지 업데이트처럼 몇 분씩 걸리는 명령을 실행해 두고 다른 창에서 일하다 보면, 끝났는지 확인하려고 터미널을 자꾸 들여다보게 됩니다. 이 글은 그 번거로움을 없앤 과정과 결과를 정리한 것입니다.
+osascript란 알림을 띄우는 데 쓰는 도구는 macOS에 기본으로 들어 있는 osascript입니다. AppleScript를 터미널에서 실행해 주는 명령어로, 이름은 OSA(Open Scripting Architecture)에서 왔습니다. AppleScript는 Mac의 앱과 시스템 기능을 조작하는 스크립트 언어이고, 원래는 “스크립트 편집기” 앱에서 작성해 실행합니다.">
+
+
+
+
+	<meta itemprop="name" content="맥 터미널에서 명령이 끝나면 알림 받기">
+	<meta itemprop="description" content="들어가며 알람이라는 셸 함수 하나를 만들어 두면, 오래 걸리는 터미널 명령이 끝날 때 macOS 알림 센터에 알림이 뜨고 소리도 납니다. 별도 프로그램을 설치할 필요가 없고, ~/.zshrc에 함수 몇 줄만 추가하면 됩니다.
+빌드나 패키지 업데이트처럼 몇 분씩 걸리는 명령을 실행해 두고 다른 창에서 일하다 보면, 끝났는지 확인하려고 터미널을 자꾸 들여다보게 됩니다. 이 글은 그 번거로움을 없앤 과정과 결과를 정리한 것입니다.
+osascript란 알림을 띄우는 데 쓰는 도구는 macOS에 기본으로 들어 있는 osascript입니다. AppleScript를 터미널에서 실행해 주는 명령어로, 이름은 OSA(Open Scripting Architecture)에서 왔습니다. AppleScript는 Mac의 앱과 시스템 기능을 조작하는 스크립트 언어이고, 원래는 “스크립트 편집기” 앱에서 작성해 실행합니다.">
+	<meta itemprop="datePublished" content="2026-12-11T12:00:00+09:00">
+	<meta itemprop="dateModified" content="2026-12-11T12:00:00+09:00">
+	<meta itemprop="wordCount" content="949">
+	<meta itemprop="keywords" content="Mac,터미널,Zsh,Osascript,AppleScript,알림">
+<meta name="referrer" content="no-referrer-when-downgrade" />
+  <style>
+  :root {
+    --width: 720px;
+    --font-main: Verdana, sans-serif;
+    --font-secondary: Verdana, sans-serif;
+    --font-scale: 1em;
+    --background-color: #fff;
+    --heading-color: #222;
+    --text-color: #444;
+    --link-color: #3273dc;
+    --visited-color: #8b6fcb;
+    --blockquote-color: #222;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background-color: #01242e;
+      --heading-color: #eee;
+      --text-color: #ddd;
+      --link-color: #8cc2dd;
+      --visited-color: #8b6fcb;
+      --blockquote-color: #ccc;
+    }
+  }
+
+  body {
+    font-family: var(--font-secondary);
+    font-size: var(--font-scale);
+    margin: auto;
+    padding: 20px;
+    max-width: var(--width);
+    text-align: left;
+    background-color: var(--background-color);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.5;
+    color: var(--text-color);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--heading-color);
+    font-family: var(--font-main);
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+    font-weight: bold;
+  }
+
+  a {
+    color: var(--link-color);
+    text-decoration: none;
+  }
+  a:visited {
+    color: var(--visited-color);
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  a.title:hover h2 {
+    text-decoration: none;
+  }
+
+  blockquote {
+    color: var(--blockquote-color);
+    border-left: 4px solid var(--blockquote-color);
+    padding-left: 1em;
+    margin-left: 0;
+    font-style: italic;
+  }
+  .site-description {
+    color: #888;
+    margin-top: 0.3em;
+    margin-bottom: 1.2em;
+    font-weight: normal;
+    font-size: 0.95em;
+    font-style: italic;
+    text-align: left;
+  }
+  .made-with-bear {
+    display: block;
+    text-align: center;
+    color: #888;
+    font-size: 0.95em;
+    margin-top: 0.5em;
+  }
+</style>
+</head>
+<body>
+  <header><a href="/" class="title">
+  <h2>Epistemology</h2>
+</a>
+<h2 class="site-description">The truth is out there.</h2>
+<nav><nav></nav>
+  <ul style="list-style:none; padding:0; margin:0; display:flex; gap:1.5em;">
+    <li><a href="/about/">About</a></li>
+    <li><a href="/blog/">All Posts</a></li>
+    <li><a href="/page/">Docs</a></li>
+    <li><a href="/jobs_word/">Words from Steve Jobs</a></li>
+    <li><a href="/words_from_warren_buffett/">Words from Warren Buffett</a></li>
+</ul>
+</nav>
+</nav>
+</header>
+  <main>
+<h1>맥 터미널에서 명령이 끝나면 알림 받기</h1>
+<div style="color:#888; font-size:0.95em; margin-bottom:1em;">
+	2026-12-11
+</div>
+<h2 id="들어가며">들어가며</h2>
+<p><code>알람</code>이라는 셸 함수 하나를 만들어 두면, 오래 걸리는 터미널 명령이 끝날 때 macOS 알림 센터에 알림이 뜨고 소리도 납니다. 별도 프로그램을 설치할 필요가 없고, <code>~/.zshrc</code>에 함수 몇 줄만 추가하면 됩니다.</p>
+<p>빌드나 패키지 업데이트처럼 몇 분씩 걸리는 명령을 실행해 두고 다른 창에서 일하다 보면, 끝났는지 확인하려고 터미널을 자꾸 들여다보게 됩니다. 이 글은 그 번거로움을 없앤 과정과 결과를 정리한 것입니다.</p>
+<h2 id="osascript란">osascript란</h2>
+<p>알림을 띄우는 데 쓰는 도구는 macOS에 기본으로 들어 있는 <code>osascript</code>입니다. AppleScript를 터미널에서 실행해 주는 명령어로, 이름은 OSA(Open Scripting Architecture)에서 왔습니다. AppleScript는 Mac의 앱과 시스템 기능을 조작하는 스크립트 언어이고, 원래는 &ldquo;스크립트 편집기&rdquo; 앱에서 작성해 실행합니다.</p>
+<p>가장 단순한 알림 명령은 다음과 같습니다.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-zsh" data-lang="zsh"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span>osascript -e <span style="color:#4070a0">&#39;display notification &#34;작업이 끝났습니다&#34; with title &#34;터미널&#34; sound name &#34;Glass&#34;&#39;</span>
+</span></span></code></pre></div><ul>
+<li><code>-e</code>: 뒤에 오는 문자열을 스크립트로 바로 실행하라는 옵션</li>
+<li><code>display notification</code>: 알림 센터에 알림을 띄우는 AppleScript 명령</li>
+<li><code>with title</code>, <code>sound name</code>: 알림 제목과 재생할 시스템 소리</li>
+</ul>
+<p>알림 말고도 볼륨 조절(<code>set volume output volume 30</code>), 음악 앱 제어(<code>tell application &quot;Music&quot; to pause</code>), 대화 상자 띄우기(<code>display dialog &quot;계속할까요?&quot;</code>) 등 GUI에서 하던 일을 터미널에서 할 수 있습니다.</p>
+<h2 id="알람-함수-만들기">알람 함수 만들기</h2>
+<p>명령 뒤에 매번 <code>osascript</code> 한 줄을 붙이는 것은 번거롭습니다. 그래서 명령을 실행하고, 끝나면 알림을 띄우는 함수를 만들었습니다. 이름은 한글로 <code>알람</code>이라고 붙였습니다. zsh은 한글 함수 이름을 허용합니다.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-zsh" data-lang="zsh"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span>알람<span style="color:#666">()</span> <span style="color:#666">{</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2</span><span>  <span style="color:#4070a0">&#34;</span><span style="color:#bb60d5">$@</span><span style="color:#4070a0">&#34;</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">3</span><span>  <span style="color:#007020">local</span> <span style="color:#bb60d5">s</span><span style="color:#666">=</span><span style="color:#bb60d5">$?</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">4</span><span>  <span style="color:#007020">local</span> <span style="color:#bb60d5">msg</span><span style="color:#666">=</span><span style="color:#4070a0">&#34;</span><span style="color:#bb60d5">$*</span><span style="color:#4070a0">&#34;</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">5</span><span>  <span style="color:#bb60d5">msg</span><span style="color:#666">=</span><span style="color:#70a0d0">${</span><span style="color:#bb60d5">msg</span>//<span style="color:#4070a0;font-weight:bold">\&#34;</span>/<span style="color:#70a0d0">}</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">6</span><span>  osascript -e <span style="color:#4070a0">&#34;display notification \&#34;</span><span style="color:#bb60d5">$msg</span><span style="color:#4070a0"> (exit </span><span style="color:#bb60d5">$s</span><span style="color:#4070a0">)\&#34; with title \&#34;작업 완료\&#34; sound name \&#34;Glass\&#34;&#34;</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">7</span><span>  <span style="color:#007020;font-weight:bold">return</span> <span style="color:#bb60d5">$s</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">8</span><span><span style="color:#666">}</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">9</span><span><span style="color:#007020">alias</span> <span style="color:#bb60d5">n</span><span style="color:#666">=</span>알람
+</span></span></code></pre></div><p>한 줄씩 보면 다음과 같습니다.</p>
+<ol>
+<li><code>&quot;$@&quot;</code>: 함수에 넘긴 명령을 그대로 실행합니다. <code>알람 cargo build</code>라면 <code>cargo build</code>가 실행됩니다.</li>
+<li><code>local s=$?</code>: 방금 실행한 명령의 종료 코드를 저장합니다. 0이면 성공, 그 외의 숫자는 실패입니다.</li>
+<li><code>local msg=&quot;$*&quot;</code>: 실행한 명령 전체를 문자열로 만들어 알림 내용으로 씁니다.</li>
+<li><code>msg=${msg//\&quot;/}</code>: 명령에 큰따옴표가 들어 있으면 AppleScript 문법이 깨지므로 미리 지웁니다.</li>
+<li><code>osascript ...</code>: 명령 이름과 종료 코드를 담은 알림을 Glass 소리와 함께 띄웁니다.</li>
+<li><code>return $s</code>: 원래 명령의 종료 코드를 그대로 돌려줍니다. 그래서 <code>알람 make &amp;&amp; echo ok</code> 같은 조합도 정상적으로 동작합니다.</li>
+</ol>
+<p>마지막 줄의 <code>alias n=알람</code>은 덤입니다. <code>알람</code>을 입력하면 한/영 전환을 두 번 해야 하므로, 짧은 영문 이름 <code>n</code>도 같이 쓸 수 있게 했습니다.</p>
+<h2 id="zshrc에-저장하고-적용하기">.zshrc에 저장하고 적용하기</h2>
+<p>먼저 <code>echo $SHELL</code>로 쓰고 있는 셸을 확인했습니다. 결과는 <code>/bin/zsh</code>였습니다. 최근 macOS는 zsh이 기본 셸이므로, 함수는 zsh 설정 파일인 <code>~/.zshrc</code>에 넣으면 됩니다.</p>
+<p>편집기를 열 필요 없이, 아래 블록을 터미널에 통째로 붙여 넣으면 파일 끝에 함수가 추가됩니다.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-zsh" data-lang="zsh"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 1</span><span>cat &gt;&gt; ~/.zshrc <span style="color:#4070a0">&lt;&lt;&#39;EOF&#39;
+</span></span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 2</span><span><span style="color:#4070a0">
+</span></span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 3</span><span><span style="color:#4070a0"># 명령이 끝나면 알림 띄우기
+</span></span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 4</span><span><span style="color:#4070a0">알람() {
+</span></span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 5</span><span><span style="color:#4070a0">  &#34;$@&#34;
+</span></span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 6</span><span><span style="color:#4070a0">  local s=$?
+</span></span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 7</span><span><span style="color:#4070a0">  local msg=&#34;$*&#34;
+</span></span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 8</span><span><span style="color:#4070a0">  msg=${msg//\&#34;/}
+</span></span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 9</span><span><span style="color:#4070a0">  osascript -e &#34;display notification \&#34;$msg (exit $s)\&#34; with title \&#34;작업 완료\&#34; sound name \&#34;Glass\&#34;&#34;
+</span></span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">10</span><span><span style="color:#4070a0">  return $s
+</span></span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">11</span><span><span style="color:#4070a0">}
+</span></span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">12</span><span><span style="color:#4070a0">alias n=알람
+</span></span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">13</span><span><span style="color:#4070a0">EOF</span>
+</span></span></code></pre></div><p>여기서 <code>&gt;&gt;</code>는 기존 내용 뒤에 덧붙인다는 뜻입니다. <code>&gt;</code> 하나만 쓰면 기존 설정이 모두 지워지니 주의해야 합니다. <code>&lt;&lt;'EOF'</code>처럼 EOF를 작은따옴표로 감싸면 <code>$@</code>, <code>$?</code> 같은 기호가 미리 해석되지 않고 글자 그대로 파일에 들어갑니다.</p>
+<p>설정 파일은 새 터미널을 열 때 읽히므로, 지금 열려 있는 터미널에는 다음 명령으로 바로 적용합니다.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-zsh" data-lang="zsh"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span><span style="color:#007020">source</span> ~/.zshrc
+</span></span></code></pre></div><p>편집기로 직접 넣고 싶다면 <code>nano ~/.zshrc</code>로 열어 맨 아래에 붙여 넣고 <code>Ctrl+O</code>, Enter로 저장한 뒤 <code>Ctrl+X</code>로 나오면 됩니다. 텍스트 편집기(TextEdit)는 따옴표를 둥근 따옴표로 바꿔 버릴 수 있어 권하지 않습니다.</p>
+<h2 id="테스트-결과와-사용법">테스트 결과와 사용법</h2>
+<p><code>source ~/.zshrc</code>는 오류 없이 끝났고, 3초를 기다리는 명령으로 시험해 보았습니다.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-zsh" data-lang="zsh"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span>알람 sleep <span style="color:#40a070">3</span>
+</span></span></code></pre></div><p>3초 뒤 화면 오른쪽 위에 &ldquo;작업 완료&rdquo; 알림이 뜨고 Glass 소리가 났습니다. 알림 본문에는 <code>sleep 3 (exit 0)</code>처럼 실행한 명령과 종료 코드가 함께 표시됩니다.</p>
+<p>이제 오래 걸리는 명령 앞에 <code>알람</code>이나 <code>n</code>만 붙이면 됩니다.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-zsh" data-lang="zsh"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span>알람 cargo build --release
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2</span><span>n brew upgrade
+</span></span></code></pre></div><p>알림에 <code>(exit 0)</code>이 보이면 성공, 0이 아닌 숫자가 보이면 실패입니다. 터미널을 다시 보지 않고도 결과를 알 수 있습니다.</p>
+<p>알림이 뜨지 않는다면 두 가지를 확인합니다.</p>
+<ul>
+<li><code>command not found: 알람</code>이 나오면 함수가 <code>.zshrc</code>에 들어가지 않은 것입니다. <code>type 알람</code>으로 등록 여부를 확인할 수 있습니다.</li>
+<li>오류 없이 알림만 안 뜨면 <strong>시스템 설정 → 알림 → 스크립트 편집기</strong>에서 알림을 허용합니다. <code>osascript</code>로 띄운 알림은 &ldquo;스크립트 편집기&quot;가 보낸 것으로 처리되기 때문입니다. 집중 모드가 켜져 있어도 알림이 가려집니다.</li>
+</ul>
+<h2 id="다른-터미널에서도-될까">다른 터미널에서도 될까</h2>
+<p>됩니다. 이 함수는 터미널 앱이 아니라 zsh 셸에 등록되므로, zsh을 쓰는 터미널이면 iTerm2, Ghostty, Warp, VS Code 내장 터미널 어디서든 같은 방식으로 동작합니다. <code>osascript</code>도 macOS 자체 기능이라 터미널 종류와 상관없고, tmux 안에서도 동작합니다.</p>
+<p>다만 몇 가지 경우는 주의해야 합니다.</p>
+<ul>
+<li><strong>bash를 쓰는 경우</strong>: <code>~/.zshrc</code> 대신 <code>~/.bashrc</code>에 넣어야 합니다. 이 글의 함수는 bash와 zsh 양쪽에서 동작하도록 작성했지만, 한글 함수 이름에서 오류가 나면 영문 이름을 쓰는 편이 안전합니다.</li>
+<li><strong>fish를 쓰는 경우</strong>: 문법이 달라서 따로 작성해야 합니다.</li>
+<li><strong>SSH로 다른 컴퓨터에 접속한 경우</strong>: 원격 서버에는 <code>osascript</code>가 없어 알림이 뜨지 않습니다. 함수는 명령이 실행되는 컴퓨터에서 돌아가기 때문입니다.</li>
+</ul>
+<h2 id="더-나아가기-다른-방법들">더 나아가기: 다른 방법들</h2>
+<p><strong>이미 실행 중인 명령에 붙이기.</strong> 명령을 돌려 놓고 나서야 알림이 필요하다는 걸 깨닫는 경우가 많습니다. 이때는 실행 중인 창에 <code>osascript -e 'display notification &quot;끝&quot; with title &quot;터미널&quot;'</code>을 입력하고 Enter를 누르면 됩니다. 셸이 입력을 미리 받아 두었다가 현재 명령이 끝난 뒤 실행합니다. 다만 실행 중인 프로그램이 키보드 입력을 읽는다면 그 프로그램이 입력을 가져가므로 통하지 않습니다.</p>
+<p><strong>오래 걸린 명령은 전부 자동으로 알림 받기.</strong> zsh의 <code>preexec</code>, <code>precmd</code> 훅을 쓰면 <code>알람</code>을 붙이지 않아도, 일정 시간 이상 걸린 명령이 끝날 때마다 알림을 띄울 수 있습니다. 아래는 30초 이상 걸린 명령에 반응합니다.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-zsh" data-lang="zsh"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 1</span><span>zmodload zsh/datetime
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 2</span><span>autoload -Uz add-zsh-hook
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 3</span><span>_cmd_start<span style="color:#666">()</span> <span style="color:#666">{</span> <span style="color:#bb60d5">_cmd_ts</span><span style="color:#666">=</span><span style="color:#bb60d5">$EPOCHSECONDS</span>; <span style="color:#bb60d5">_cmd_name</span><span style="color:#666">=</span><span style="color:#bb60d5">$1</span> <span style="color:#666">}</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 4</span><span>_cmd_done<span style="color:#666">()</span> <span style="color:#666">{</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 5</span><span>  <span style="color:#007020">local</span> <span style="color:#bb60d5">s</span><span style="color:#666">=</span><span style="color:#bb60d5">$?</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 6</span><span>  <span style="color:#007020;font-weight:bold">if</span> <span style="color:#666">[[</span> -n <span style="color:#bb60d5">$_cmd_ts</span> <span style="color:#666">]]</span> <span style="color:#666">&amp;&amp;</span> <span style="color:#666">((</span> EPOCHSECONDS - _cmd_ts &gt;<span style="color:#666">=</span> <span style="color:#40a070">30</span> <span style="color:#666">))</span>; <span style="color:#007020;font-weight:bold">then</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 7</span><span>    osascript -e <span style="color:#4070a0">&#34;display notification \&#34;</span><span style="color:#70a0d0">${</span><span style="color:#bb60d5">_cmd_name</span>//<span style="color:#4070a0;font-weight:bold">\&#34;</span>/<span style="color:#70a0d0">}</span><span style="color:#4070a0"> (exit </span><span style="color:#bb60d5">$s</span><span style="color:#4070a0">)\&#34; with title \&#34;터미널\&#34; sound name \&#34;Glass\&#34;&#34;</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 8</span><span>  <span style="color:#007020;font-weight:bold">fi</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 9</span><span>  <span style="color:#007020">unset</span> _cmd_ts
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">10</span><span><span style="color:#666">}</span>
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">11</span><span>add-zsh-hook preexec _cmd_start
+</span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">12</span><span>add-zsh-hook precmd _cmd_done
+</span></span></code></pre></div><p><strong>그 밖의 도구.</strong> <code>brew install terminal-notifier</code>로 설치하는 terminal-notifier는 알림 아이콘을 바꾸거나, 알림을 누르면 특정 앱이 열리도록 할 수 있습니다. iTerm2는 Shell Integration을 설치하면 <code>⌘⌥A</code>(Alert on Next Mark)로 현재 명령이 끝날 때 알림을 받을 수 있습니다.</p>
+<h2 id="마치며">마치며</h2>
+<p>함수 아홉 줄을 <code>.zshrc</code>에 넣는 것으로 끝났습니다. 이제 빌드나 업데이트를 걸어 두고 다른 일을 하다가, 알림 소리가 나면 그때 터미널로 돌아가면 됩니다. 알림에 종료 코드까지 나오니 성공했는지 실패했는지도 바로 알 수 있습니다.</p>
+<p>더 편하게 쓰고 싶다면 앞에서 소개한 자동 알림 훅을 함께 넣어 두는 것도 좋습니다. 그러면 명령 앞에 아무것도 붙이지 않아도 오래 걸린 작업은 저절로 알려 줍니다.</p>
+
+
+  </main>
+  <footer>
+    <div style="text-align:center; margin-top:1em; color:#888; font-size:0.95em;">
+      Copyright © 2005-2025, Jae-Hwan Chung. All rights reserved.
+    </div><span class="made-with-bear">Made with <a href="https://github.com/janraasch/hugo-bearblog/">Hugo ʕ•ᴥ•ʔ Bear</a></span>
+</footer>
+</body>
+</html>
